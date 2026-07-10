@@ -1,0 +1,286 @@
+﻿<Window x:Class="NS_ServiceManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NS Service Manager" Height="600" Width="900"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <TabControl>
+            <!-- Main Dashboard Tab -->
+            <TabItem Header="Services">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="3*"/>
+                        <!-- Service table -->
+                        <RowDefinition Height="2*"/>
+                        <!-- Log panel -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Bottom buttons -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Services grid -->
+                    <DataGrid Name="ServiceGrid"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      Grid.Row="0"
+                      Margin="0,0,0,5">
+                        <DataGrid.Columns>
+                            <!-- Show ServiceName -->
+                            <DataGridTextColumn Header="Service Name" Binding="{Binding ServiceName}" Width="200"/>
+                            <!-- Show Status -->
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="120"/>
+                            <!-- Show Memory -->
+                            <DataGridTextColumn Header="Memory (MB)" Binding="{Binding MemoryUsage}" Width="120"/>
+                            <!-- Show PID -->
+                            <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="100"/>
+                            <!-- Actions -->
+                            <DataGridTemplateColumn Header="Actions" Width="200">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="Start" Width="70" Margin="5,0"
+                                Command="{Binding StartCommand}"/>
+                                            <Button Content="Stop" Width="70" Margin="5,0"
+                                Command="{Binding StopCommand}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Log Panel --><!--
+                    <TextBox Name="LogViewer"
+                             Grid.Row="1"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             IsReadOnly="True"
+                             Background="Black"
+                             Foreground="LightGreen"
+                             FontFamily="Consolas"
+                             TextWrapping="NoWrap"
+                             Margin="0,5,0,5"/>-->
+
+                    <!-- Bottom Control Buttons -->
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Grid.Row="2"
+                                Margin="10">
+                        <Button Content="Install Service" Width="120" Margin="5"
+                            Click="InstallServiceButton_Click"/>
+                        <Button Content="Remove Service" Width="120" Margin="5" Click="RemoveServiceButton_Click"/>
+                        <Button Content="Exit" Width="80" Margin="5" Click="ExitButton_Click"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!--Logging-->
+            <TabItem Header="Logging">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Service selection -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Output file -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Error file -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Log options -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Rotation settings -->
+                        <RowDefinition Height="*"/>
+                        <!-- Spacer / flexible area -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Bottom buttons -->
+                    </Grid.RowDefinitions>
+                    
+                    <!-- Service Selection -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="0">
+                        <Label Content="Select Service:" Width="120"/>
+                        <ComboBox Name="ServiceDropdown" Width="400"
+                                    DisplayMemberPath="ServiceName"
+                                    SelectedValuePath="ExecutablePath"
+                                  SelectionChanged="ServiceDropdown_SelectionChanged"/>
+                    </StackPanel>
+
+                    <!-- Output Log File -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="1">
+                        <Label Content="Output File:" Width="120"/>
+                        <TextBox Name="OutputFileTextBox" Width="400"/>
+                        <Button Content="Browse..." Width="100" Margin="10,0,0,0" Click="BrowseOutputFile_Click"/>
+                    </StackPanel>
+
+                    <!-- Error Log File -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="2">
+                        <Label Content="Error File:" Width="120"/>
+                        <TextBox Name="ErrorFileTextBox" Width="400"/>
+                        <Button Content="Browse..." Width="100" Margin="10,0,0,0" Click="BrowseErrorFile_Click"/>
+                    </StackPanel>
+
+                    <!-- Log Options -->
+                    <StackPanel Orientation="Vertical" Margin="0,10,0,0" Grid.Row="3">
+                        <CheckBox Name="RotateFilesCheckBox" Content="Rotate Files"/>
+                        <CheckBox Name="RotateWhileRunningCheckBox" Content="Rotate While Service is Running"/>
+                    </StackPanel>
+
+                    <!-- Rotation Settings -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="4">
+                        <Label Content="Rotate Every (seconds):" Width="180"/>
+                        <TextBox Name="RotateSecondsTextBox" Width="100"/>
+                        <Label Content="Rotate By Size (bytes):" Width="180" Margin="20,0,0,0"/>
+                        <TextBox Name="RotateBytesTextBox" Width="100"/>
+                    </StackPanel>
+
+                    <!-- Bottom Buttons -->
+                    <StackPanel Orientation="Horizontal"
+                         HorizontalAlignment="Right"
+                         Grid.Row="6"
+                         Margin="10">
+                        <Button Content="Apply Settings" Width="120" Margin="5" Click="ApplyLoggingSettings_Click"/>
+                        <Button Content="Clear Settings" Width="120" Margin="5" Click="ClearLoggingSettings_Click"/>
+                    </StackPanel>
+
+                </Grid>
+            </TabItem>
+
+            <!--Service Options-->
+            <TabItem Header="Service Options">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Service selection -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Startup type -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Delayed start -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Auto-restart -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Bottom buttons -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Service Selection -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="0">
+                        <Label Content="Select Service:" Width="120"/>
+                        <ComboBox Name="OptionsServiceDropdown"
+                                  Width="400"
+                                  DisplayMemberPath="ServiceName"
+                                  SelectedValuePath="ExecutablePath"
+                                  SelectionChanged="OptionsServiceDropdown_SelectionChanged"/>
+                    </StackPanel>
+
+                    <!-- Startup Type -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="1">
+                        <Label Content="Startup Type:" Width="120"/>
+                        <ComboBox Name="StartupTypeDropdown" Width="200">
+                            <ComboBoxItem>Manual</ComboBoxItem>
+                            <ComboBoxItem>Automatic</ComboBoxItem>
+                            <ComboBoxItem>Disabled</ComboBoxItem>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Delayed Start -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="2">
+                        <Label Content="Delayed Start (ms):" Width="150"/>
+                        <TextBox Name="DelayedStartBox" Width="100"/>
+                    </StackPanel>
+
+                    <!-- Auto-Restart -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="3">
+                        <CheckBox Name="AutoRestartCheckBox" Content="Auto-Restart on Crash"/>
+                    </StackPanel>
+
+                    <!-- Bottom Buttons -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Row="4" Margin="10">
+                        <Button Content="Apply Options" Width="120" Margin="5" Click="ApplyOptions_Click"/>
+                        <Button Content="Reset Options" Width="120" Margin="5" Click="ResetOptions_Click"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!--Scheduler-->
+            <TabItem Header="Scheduler" IsEnabled="False">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Service selection -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Status -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Start time -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Stop time -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Bottom buttons -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Service Selection -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="0">
+                        <Label Content="Select Service:" Width="120"/>
+                        <ComboBox Name="SchedulerServiceDropdown" Width="400">
+                            <ComboBoxItem IsSelected="True">-- Select a service --</ComboBoxItem>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Status -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="1">
+                        <Label Content="Current Status:" Width="120"/>
+                        <TextBox Name="SchedulerStatusBox" Width="200" IsReadOnly="True"/>
+                    </StackPanel>
+
+                    <!-- Start Time -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="2">
+                        <Label Content="Start Time:" Width="120"/>
+                        <DatePicker Name="StartDatePicker" Width="150"/>
+                        <TextBox Name="StartTimeBox" Width="100" Margin="10,0,0,0" 
+                     ToolTip="Enter time in HH:MM format"/>
+                    </StackPanel>
+
+                    <!-- Stop Time -->
+                    <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="3">
+                        <Label Content="Stop Time:" Width="120"/>
+                        <DatePicker Name="StopDatePicker" Width="150"/>
+                        <TextBox Name="StopTimeBox" Width="100" Margin="10,0,0,0" 
+                     ToolTip="Enter time in HH:MM format"/>
+                    </StackPanel>
+
+                    <!-- Bottom Buttons -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Row="4" Margin="10">
+                        <Button Content="Apply Schedule" Width="120" Margin="5"/>
+                        <Button Content="Clear Schedule" Width="120" Margin="5"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Notes">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Text area for notes -->
+                    <TextBox x:Name="NotesTextBox"
+                 Grid.Row="0"
+                 AcceptsReturn="True"
+                 VerticalScrollBarVisibility="Auto"
+                 TextWrapping="Wrap"
+                 FontSize="14"
+                 Margin="0,0,0,10"/>
+
+                    <!-- Save button -->
+                    <Button x:Name="SaveNotesButton"
+                Grid.Row="1"
+                Content="Save Notes"
+                Width="120"
+                Height="35"
+                HorizontalAlignment="Right"
+                Click="SaveNotesButton_Click"/>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+</Window>

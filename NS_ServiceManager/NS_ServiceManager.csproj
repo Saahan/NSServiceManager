@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="System.Management" Version="10.0.9" />
+		<PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.9" />
+	</ItemGroup>
+
+	<!-- Copy wrapper files into bin\Release (or Debug) after build -->
+	<Target Name="CopyNSWrapperFiles" AfterTargets="Build">
+		<ItemGroup>
+			<!-- Path is relative to NS_ServiceManager.csproj folder -->
+			<WrapperFiles Include="..\NSWrapper\bin\$(Configuration)\net8.0\**\*.*" />
+		</ItemGroup>
+
+		<Copy SourceFiles="@(WrapperFiles)"
+			  DestinationFiles="@(WrapperFiles->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')"
+			  SkipUnchangedFiles="true" />
+	</Target>
+
+	<!-- Ensure wrapper files are also included in publish output -->
+	<ItemGroup>
+		<Content Include="..\NSWrapper\bin\$(Configuration)\net8.0\**\*.*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</Content>
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,75 @@
+﻿<Window x:Class="NS_ServiceManager.ServiceInstallWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Install Service" Height="400" Width="600"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Executable path -->
+            <RowDefinition Height="Auto"/>
+            <!-- Service name -->
+            <RowDefinition Height="Auto"/>
+            <!-- Display name -->
+            <RowDefinition Height="Auto"/>
+            <!-- Startup directory -->
+            <RowDefinition Height="Auto"/>
+            <!-- Arguments -->
+            <RowDefinition Height="Auto"/>
+            <!-- Description -->
+            <RowDefinition Height="*"/>
+            <!-- Spacer -->
+            <RowDefinition Height="Auto"/>
+            <!-- Buttons -->
+        </Grid.RowDefinitions>
+
+        <!-- Executable Path -->
+        <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="0">
+            <Label Content="Executable Path:" Width="150"/>
+            <TextBox Name="ExePathBox" Width="300" Margin="0,0,10,0"/>
+            <Button Name="BrowseExeButton" Content="Browse..." Width="100"
+                    Click="BrowseExeButton_Click"/>
+        </StackPanel>
+
+        <!-- Service Name -->
+        <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="1">
+            <Label Content="Service Name:" Width="150"/>
+            <TextBox Name="ServiceNameBox" Width="300"/>
+        </StackPanel>
+
+        <!-- Display Name -->
+        <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="2">
+            <Label Content="Display Name:" Width="150"/>
+            <TextBox Name="DisplayNameBox" Width="300"/>
+        </StackPanel>
+
+        <!-- Startup Directory -->
+        <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="3">
+            <Label Content="Startup Directory:" Width="150"/>
+            <TextBox Name="StartupDirBox" Width="300" Margin="0,0,10,0"/>
+            <Button Name="BrowseDirButton" Content="Browse..." Width="100"
+                    Click="BrowseDirButton_Click"/>
+        </StackPanel>
+
+        <!-- Arguments (no validation) -->
+        <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="4">
+            <Label Content="Arguments:" Width="150"/>
+            <TextBox Name="ArgumentsBox" Width="300"/>
+        </StackPanel>
+
+        <!-- Description (no validation) -->
+        <StackPanel Orientation="Horizontal" Margin="0,5" Grid.Row="5">
+            <Label Content="Description:" Width="150"/>
+            <TextBox Name="DescriptionBox" Width="300"/>
+        </StackPanel>
+
+        <!-- Buttons -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Grid.Row="7" Margin="10">
+            <Button Name="SaveButton" Content="Save" Width="100" Margin="5"
+                    Click="SaveButton_Click"/>
+            <Button Name="CancelButton" Content="Cancel" Width="100" Margin="5"
+                    Click="CancelButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
